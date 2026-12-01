@@ -46,8 +46,9 @@ jobs:
 
       # check it builds
       - name: Build
-        run:
-          apt-get update && apt-get install --assume-yes --no-install-recommends libasound2-dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libasound2-dev
           npm run build
 
       # check sinkId: none works
