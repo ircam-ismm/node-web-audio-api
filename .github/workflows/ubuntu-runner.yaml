@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  verify-build:
+  ubuntu-runner:
     runs-on: ubuntu-latest
 
     steps:
