@@ -12,6 +12,18 @@ import { ESLint } from 'eslint';
 
 import { injectExport } from './js/inject-export.js';
 
+// retrieve IDL file
+// ---------------------------------------------------------
+// 20261123 test
+// crashes on DynamicsCompressorOptions, probably on:
+// (float or MakeupGainOptions) makeupGain = "automatic";
+// ---------------------------------------------------------
+// const idlUrl = 'https://raw.githubusercontent.com/w3c/webref/refs/heads/main/ed/idl/webaudio.idl';
+// const idlResponse = await fetch(idlUrl);
+// const idlText = await idlResponse.text();
+// console.log(idlText);
+// fs.writeFileSync(path.join(import.meta.dirname, 'web-audio.idl'), idlText);
+
 // List of supported nodes. Note that this list is composed of IDL definitions,
 // and extended with the list of generatedNodes
 let supportedNodes = [

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow
+
+name: ubuntu-runner
+env:
+  CARGO_TERM_COLOR: always
+
+# read-only repo token, no access to secrets
+permissions:
+  contents: read
+
+# no access to secrets
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ubuntu-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Setup node
+        uses: actions/setup-node@v6
+
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Generate Cargo.lock
+        run: cargo generate-lockfile
+
+      # restore cargo cache from previous runs
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          # The cache should not be shared between different workflows and jobs.
+          shared-key: ${{ github.workflow }}-${{ github.job }}
+
+      - name: Install Deps
+        run: npm install
+
+      # check it builds
+      - name: Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libasound2-dev libdbus-1-dev
+          npm run build
+
+      # check sinkId: none works
+      - name: Test
+        run: npm run test:ci-ubuntu-runner
+

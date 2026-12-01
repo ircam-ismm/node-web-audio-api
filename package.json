@@ -57,6 +57,7 @@
     "postversion": "cargo bump $npm_package_version && git commit -am \"v$npm_package_version\" && node .scripts/check-changelog.js",
     "test": "mocha tests/*.spec.js",
     "test:ci": "mocha tests/*.spec.js -- --ci",
+    "test:ci-ubuntu-runner": "mocha tests/sinkid-none.spec.js -- --ci",
     "test:only": "mocha",
     "wpt": "npm run build:wpt && node ./.scripts/wpt-harness.js",
     "wpt:only": "node ./.scripts/wpt-harness.js"
