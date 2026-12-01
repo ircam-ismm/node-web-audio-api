@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow
 
+# make sure the lib works in a regular runner when sink 'none' is set
+
 name: ubuntu-runner
 env:
   CARGO_TERM_COLOR: always
@@ -45,13 +47,42 @@ jobs:
         run: npm install
 
       # check it builds
-      - name: Build
+      - name: Build ALSA & Clean
         run: |
           sudo apt-get update
           sudo apt-get install --assume-yes --no-install-recommends libasound2-dev libdbus-1-dev
           npm run build
+          sudo apt-get remove --purge libasound2-dev libdbus-1-dev
+          sudo apt-get autoremove
 
       # check sinkId: none works
-      - name: Test
+      - name: Test ALSA
+        run: npm run test:ci-ubuntu-runner
+
+      - name: Build Jack & Clean
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libasound2-dev libdbus-1-dev libjack-jackd2-dev
+          npm run build:jack
+          sudo apt-get remove --purge libasound2-dev libdbus-1-dev libjack-jackd2-dev
+          sudo apt-get autoremove
+
+      # check sinkId: none works
+      - name: Test Jack
+        run: npm run test:ci-ubuntu-runner
+
+      - name: Build Pipewire & Clean
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libclang-18-dev clang-18 libasound2-dev libdbus-1-dev libpipewire-0.3-dev
+          npm run build:pipewire
+          sudo apt-get remove --purge libclang-18-dev clang-18 libasound2-dev libdbus-1-dev libpipewire-0.3-dev
+          sudo apt-get autoremove
+
+      - name: Install Pipewire
+        run: sudo apt-get install --assume-yes --no-install-recommends libpipewire-0.3
+
+      # check sinkId: none works
+      - name: Test Pipewire
         run: npm run test:ci-ubuntu-runner
 

@@ -42,7 +42,7 @@ setInterval(() => {
 
 For existing browser oriented codebases or libraries that rely on globally available entities
 or explicit calls to window (e.g. `window.AudioParam`, cf. `examples/tone.js`) we provide
-a polyfill entry point that extends `globalThis` and create a `windows` namespace:
+a polyfill entry point that extends `globalThis` and creates a `window` namespace:
 
 ```js
 import 'node-web-audio-api/polyfill.js';
@@ -58,17 +58,20 @@ console.log(window.AudioContext);
 To run the examples locally on your machine you will need to:
 
 1. Clone the repo
+
 ```sh
 git clone https://github.com/ircam-ismm/node-web-audio-api.git
 ```
 
 2. Install dependencies in the examples directory
+
 ```sh
 npm run examples:install
 # Basically a shortcut for `cd examples && npm install`
 ```
 
 3. Run the examples from the project's root directory
+
 ```sh
 node examples/granular-scrub.js
 ```
@@ -77,7 +80,7 @@ _Note that in the examples, the library is loaded through a proxy which loads ei
 `examples/node_modules` directory, or from the root of the project if you want to test
 against a local build (see [Build](#build)).
 
-In this last case, make sure to run `npm run examples:clean` to delete any previously
+In this later case, make sure to run `npm run examples:clean` to delete any previously
 installed `examples/node_modules`._
 
 ## Caveats
@@ -91,13 +94,13 @@ We provide prebuilt binaries for the following platforms:
 
 |                                                     | binaries |
 |-----------------------------------------------------|:--------:|
-| Windows x64                                         | ✓        |
-| Windows arm64                                       | ✓        |
 | macOS x64                                           | ✓        |
 | macOS aarch64                                       | ✓        |
-| Linux x64 gnu (jack / pipewire-jack)                | ✓        |
-| Linux arm gnueabihf (jack / pipewire-jack)          | ✓        |
-| Linux arm64 gnu     (jack / pipewire-jack)          | ✓        |
+| Windows x64                                         | ✓        |
+| Windows arm64                                       | ✓        |
+| Linux x64 gnu (pipewire / jack / alsa)              | ✓        |
+| Linux arm gnueabihf (pipewire / jack / alsa)        | ✓        |
+| Linux arm64 gnu     (pipewire / jack / alsa)        | ✓        |
 
 
 If you need support for another platform, please fill an [issue](https://github.com/ircam-ismm/node-web-audio-api/issues) and we will see what we can do.
@@ -110,14 +113,43 @@ If your system has no soundcard  (e.g CI, Docker image), you can use the `{ sink
 new AudioContext({ sinkId: { type: 'none' } });
 ```
 
-Otherwise, your script it will crash with a `DeviceNotAvailable` error
+Since v2.3.0, on Linux based runner (e.g. github's `ubuntu-latest`), if you use the build provided by the library, you will need to install `libpipewire-0.3`:
 
-- [see MDN](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/AudioContext#sinkid)
+```
+sudo apt-get update && sudo apt-get install --assume-yes --no-install-recommends libpipewire-0.3
+```
 
+Otherwise, your script will crash cf. [#48](https://github.com/ircam-ismm/node-web-audio-api/issues/48)
+
+Here is a minimal example of what your action could look like
+
+```yaml
+name: unit-tests
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libpipewire-0.3
+          npm install
+
+      - name: Run Test
+        run: npm run test
+```
 
 ## Notes for Linux users
-
-### Pipewire
 
 The binaries shipped with the package are build to support in order the [pipewire](https://www.pipewire.org/), [Jack](https://jackaudio.org/) and [ALSA](https://www.alsa-project.org/wiki/Main_Page) backends.
 
@@ -131,9 +163,9 @@ Using the library on Linux with the ALSA backend might lead to unexpected cranky
 const audioContext = new AudioContext({ latencyHint: 'playback' });
 ```
 
-For real-time and interactive applications where low latency is crucial, you should instead rely on the JACK backend provided by `cpal`. By default the audio context will use that backend if a running JACK server is found.
+For real-time and interactive applications where low latency is crucial, you should instead rely on the Pipewire or JACK backends provided by `cpal`.
 
-If you don't have JACK installed, you can still pass the `WEB_AUDIO_LATENCY=playback` environment variable to all examples to create the audio context with the playback latency hint, e.g.:
+Note that you can still pass the `WEB_AUDIO_LATENCY=playback` environment variable to all examples to create the audio context with the playback latency hint, e.g.:
 
 ```sh
 WEB_AUDIO_LATENCY=playback node examples/amplitude-modulation.js
@@ -175,8 +207,6 @@ npm run build
 
 ### Linux Backends
 
-Pre-build binaries are shipped with pipewire, jack and alsa backends supported and tested in this order at runtime.
-
 #### Common dependencies
 
 To build the library, install the ALSA and D-Bus development packages.
@@ -195,8 +225,7 @@ npm run build:pipewire
 
 Note that you may need to adapt the clang version depending on your OS
 
-### Jack
-
+#### Jack
 
 ```sh
 apt install libasound2-dev libdbus-1-dev libjack-jackd2-dev
