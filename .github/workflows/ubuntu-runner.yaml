@@ -79,6 +79,9 @@ jobs:
           sudo apt-get remove --purge libclang-18-dev clang-18 libasound2-dev libdbus-1-dev libpipewire-0.3-dev
           sudo apt-get autoremove
 
+      - name: Install Pipewire
+        run: sudo apt-get install --assume-yes --no-install-recommends libpipewire-0.3
+
       # check sinkId: none works
       - name: Test Pipewire
         run: npm run test:ci-ubuntu-runner

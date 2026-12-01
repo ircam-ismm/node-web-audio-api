@@ -110,10 +110,41 @@ If your system has no soundcard  (e.g CI, Docker image), you can use the `{ sink
 new AudioContext({ sinkId: { type: 'none' } });
 ```
 
-Otherwise, your script it will crash with a `DeviceNotAvailable` error
+Since v2.3.0, on Linux based runner (e.g. github's `ubuntu-latest`), if you use the build provided by the library, you will need to install `libpipewire-0.3`:
 
-- [see MDN](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/AudioContext#sinkid)
+```
+sudo apt-get update && sudo apt-get install --assume-yes --no-install-recommends libpipewire-0.3
+```
 
+Otherwise, your script it will crash cf. [#48](https://github.com/ircam-ismm/node-web-audio-api/issues/48)
+
+Here is a minimal example of what your action could look like
+
+```yaml
+name: unit-tests
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libpipewire-0.3
+          npm install
+
+      - name: Run Test
+        run: npm run test:ci
+```
 
 ## Notes for Linux users
 
