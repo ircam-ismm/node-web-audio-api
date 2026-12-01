@@ -48,7 +48,7 @@ jobs:
       - name: Build
         run: |
           sudo apt-get update
-          sudo apt-get install --assume-yes --no-install-recommends libasound2-dev
+          sudo apt-get install --assume-yes --no-install-recommends libasound2-dev libdbus-1-dev
           npm run build
 
       # check sinkId: none works
