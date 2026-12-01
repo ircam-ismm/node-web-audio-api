@@ -67,3 +67,13 @@ jobs:
       - name: Test Jack
         run: npm run test:ci-ubuntu-runner
 
+      - name: Build Pipewire
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libclang-18-dev clang-18 libasound2-dev libdbus-1-dev libpipewire-0.3-dev
+          npm run build:linux
+
+      # check sinkId: none works
+      - name: Test Jack
+        run: npm run test:ci-ubuntu-runner
+
