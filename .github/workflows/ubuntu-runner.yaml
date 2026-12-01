@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow
 
+# make sure the lib works in a regular runner when sink 'none' is set
+
 name: ubuntu-runner
 env:
   CARGO_TERM_COLOR: always
@@ -45,13 +47,23 @@ jobs:
         run: npm install
 
       # check it builds
-      - name: Build
+      - name: Build ALSA
         run: |
           sudo apt-get update
           sudo apt-get install --assume-yes --no-install-recommends libasound2-dev libdbus-1-dev
           npm run build
 
       # check sinkId: none works
-      - name: Test
+      - name: Test ALSA
+        run: npm run test:ci-ubuntu-runner
+
+      - name: Build Jack
+        run: |
+          sudo apt-get update
+          sudo apt-get install --assume-yes --no-install-recommends libasound2-dev libdbus-1-dev libjack-jackd2-dev
+          npm run build:jack
+
+      # check sinkId: none works
+      - name: Test Jack
         run: npm run test:ci-ubuntu-runner
 
